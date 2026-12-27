@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="description" content="A family organizer with flexible profiles for routines, quests, study tools, and family learning.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Cadence Family">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>Cadence Family</title>
+  <link rel="stylesheet" href="/theme.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body class="min-h-screen">
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <section id="screen-home" class="screen home-wrap px-4 py-8 md:py-16">
+    <div class="mx-auto max-w-6xl">
+      <header class="mb-10 grid gap-6 rounded-[32px] bg-white/85 p-6 shadow-sm ring-1 ring-blue-200 md:grid-cols-[1fr_auto] md:items-center md:p-10">
+        <div>
+          <div class="mb-5 flex items-center gap-3" aria-label="Cadence Family">
+            <svg class="h-12 w-12 shrink-0 drop-shadow-sm" viewBox="0 0 48 48" fill="none" role="img" aria-label="Cadence logo">
+              <rect width="48" height="48" rx="16" fill="#2563eb"/>
+              <path d="M12 25h4l3-8 5 16 4-12 3 4h5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="36" cy="13" r="4" fill="#fbbf24" stroke="white" stroke-width="2"/>
+            </svg>
+            <div class="leading-none">
+              <p class="text-2xl font-extrabold tracking-tight text-blue-950" style="font-family:var(--font-heading)">cadence</p>
+              <p class="mt-1.5 text-[10px] font-extrabold tracking-[0.24em] text-blue-600">FAMILY, IN RHYTHM</p>
+            </div>
+          </div>
+          <h1 class="mt-2 text-4xl font-bold md:text-6xl" style="font-family:var(--font-heading)">One family. One shared home.</h1>
+          <p class="mt-3 max-w-2xl text-lg text-stone-600">A familiar Cadence home that grows with your family. Choose a profile for routines, quests, study tools, and next-step guidance.</p>
+          <button type="button" id="continue-signin" class="primary-btn mt-6"><i data-lucide="sliders-horizontal" class="h-5 w-5"></i> Personalize this home</button>
+        </div>
+        <div class="max-w-xs rounded-3xl bg-blue-50 p-5 text-sm text-stone-600 ring-1 ring-blue-200">
+          <p class="font-bold text-stone-800">A space for every stage</p>
+          <p class="mt-1">Age and profile details are optional, self-reported personalization only. They are not verified and do not control access.</p>
+          <div class="mt-4 flex gap-2 text-2xl" aria-hidden="true"><span>🧸</span><span>⚡</span><span>🎯</span><span>📚</span></div>
+        </div>
+      </header>
+      <div class="grid gap-4 sm:grid-cols-3">
+        <div class="rounded-2xl bg-white/75 p-4 ring-1 ring-orange-100"><span class="text-2xl">⏱️</span><p class="mt-2 font-bold">Timers & routines</p><p class="text-sm text-stone-600">Visual timer, Pomodoro, and co-working clock.</p></div>
+        <div class="rounded-2xl bg-white/75 p-4 ring-1 ring-orange-100"><span class="text-2xl">✅</span><p class="mt-2 font-bold">Tasks & rewards</p><p class="text-sm text-stone-600">Picture checklist, daily quests, and project boards.</p></div>
+        <div class="rounded-2xl bg-white/75 p-4 ring-1 ring-orange-100"><span class="text-2xl">🧠</span><p class="mt-2 font-bold">Learning together</p><p class="text-sm text-stone-600">Family notes, flashcards, games, and guidance for every age.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-consent" class="screen consent-backdrop hidden fixed inset-0 z-50 items-center justify-center p-4 overflow-auto">
+    <form id="consent-form" class="consent-card my-6 w-full">
+      <p class="text-xs font-extrabold tracking-[0.18em] text-blue-700">YOUR FAMILY HOME</p>
+      <h2 class="mt-2 text-3xl font-bold" style="font-family:Fredoka,sans-serif">Personalize your home</h2>
+      <p class="mt-2 text-sm leading-6 text-stone-600">These optional details are self-reported and saved in this browser to personalize the experience. Age is not verified, and neither age nor any permission statement is used to authorize, restrict, or grant access. This form is not legal consent.</p>
+
+      <label class="mt-5 block text-sm font-bold" for="child-name">Name (optional)</label>
+      <input id="child-name" class="field mt-1" maxlength="40" autocomplete="name" placeholder="First name">
+
+      <label class="mt-4 block text-sm font-bold" for="child-age">Age (optional; self-reported)</label>
+      <input id="child-age" class="field mt-1" type="number" min="0" max="99" step="1" inputmode="numeric" placeholder="For example, 8">
+      <p id="age-stage-hint" class="mt-1 text-xs text-stone-500">Add an age to highlight a suggested profile. You can switch profiles at any time.</p>
+
+      <p id="consent-error" class="mt-3 hidden text-sm font-semibold text-rose-600">Enter a whole-number age from 0 to 99, or leave age blank.</p>
+      <div class="mt-6 flex flex-wrap gap-3">
+        <button type="button" id="consent-cancel" class="soft-btn">Not now</button>
+        <button type="submit" class="primary-btn flex-1">Save preferences</button>
+      </div>
+    </form>
+  </section>
+
+  <div id="screen-app" class="hidden min-h-screen">
+    <header class="app-header">
+      <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3">
+        <button type="button" id="go-home" class="icon-btn" aria-label="All profiles"><i data-lucide="house" class="h-5 w-5"></i></button>
+        <svg class="h-9 w-9 shrink-0" viewBox="0 0 48 48" fill="none" role="img" aria-label="Cadence logo">
+          <rect width="48" height="48" rx="16" fill="#2563eb"/>
+          <path d="M12 25h4l3-8 5 16 4-12 3 4h5" stroke="white" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="36" cy="13" r="4" fill="#fbbf24" stroke="white" stroke-width="2"/>
+        </svg>
+        <div class="min-w-0 flex-1">
+          <p id="top-kicker" class="text-[10px] font-extrabold tracking-widest text-blue-700">CADENCE FAMILY</p>
+          <h1 class="truncate text-lg font-bold leading-5" id="top-title">Cadence Family</h1>
+        </div>
+        <div class="relative">
+          <button type="button" id="profile-switch-btn" class="ghost-btn text-sm">
+            <i data-lucide="users" class="h-4 w-4"></i>
+            <span>Switch age profile</span>
+            <i data-lucide="chevron-down" class="h-4 w-4"></i>
+          </button>
+          <div id="profile-menu" class="switch-menu" role="menu">
+            <p class="px-3 py-2 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Preview an age stage</p>
+            <button type="button" data-switch="explorers">🧸 Little Explorers · ages 0–6</button>
+            <button type="button" data-switch="squad">⚡ Action Squad · ages 7–9</button>
+            <button type="button" data-switch="focus">🎯 Focus Hub · ages 10–13</button>
+            <button type="button" data-switch="teen">📘 Teen Studio · ages 14–17</button>
+            <button type="button" data-switch="adult">🧭 Campus & Life · ages 18+</button>
+            <button type="button" id="revoke-consent">Sign out / clear local profile</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <section id="panel-explorers" class="explorers-shell hidden px-4 py-6">
+      <div class="mx-auto grid max-w-6xl gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <div class="rounded-[32px] bg-white/80 p-5 shadow-sm ring-1 ring-orange-100 md:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p class="text-sm font-bold text-orange-600" id="ex-hello">Hi, explorer!</p>
+              <h2 class="text-3xl font-bold">Time to try a little bit.</h2>
+            </div>
+            <div class="flex items-center gap-2 rounded-full bg-sky-100 px-3 py-2 text-lg font-bold" id="daynight">
+              <span id="daynight-icon">☀️</span>
+              <span id="daynight-label">Daytime</span>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap items-center justify-center gap-8">
+            <div class="time-disc" id="ex-disc" style="--timer-angle:360deg;--timer-color:#22c55e">
+              <div class="time-disc-face">
+                <div>
+                  <div class="text-4xl font-extrabold tabular-nums" id="ex-readout">05:00</div>
+                  <div class="text-sm font-bold text-stone-500" id="ex-state">Ready</div>
+                </div>
+              </div>
+            </div>
+            <div>
+              <div class="analog-clock" aria-hidden="true">
+                <div class="hand hour" id="hour-hand"></div>
+                <div class="hand minute" id="minute-hand"></div>
+                <div class="hand second" id="second-hand"></div>
+                <div class="clock-cap"></div>
+              </div>
+              <p class="mt-3 text-center text-2xl font-extrabold tabular-nums" id="ex-digital">12:00</p>
+            </div>
+          </div>
+          <div class="mt-6 flex flex-wrap justify-center gap-3">
+            <button type="button" class="primary-btn big-ctrl" id="ex-start"><i data-lucide="play" class="h-5 w-5"></i> Start</button>
+            <button type="button" class="soft-btn big-ctrl" id="ex-pause"><i data-lucide="pause" class="h-5 w-5"></i> Pause</button>
+            <button type="button" class="ghost-btn big-ctrl" id="ex-reset"><i data-lucide="rotate-ccw" class="h-5 w-5"></i> Reset</button>
+          </div>
+          <div class="mt-4 flex justify-center gap-2">
+            <button type="button" class="ghost-btn" data-ex-min="3">3 min</button>
+            <button type="button" class="ghost-btn" data-ex-min="5">5 min</button>
+            <button type="button" class="ghost-btn" data-ex-min="10">10 min</button>
+          </div>
+        </div>
+
+        <div class="grid gap-5">
+          <div class="rounded-[32px] bg-white p-5 ring-1 ring-orange-100">
+            <div class="flex items-center justify-between">
+              <h3 class="text-2xl font-bold">Picture checklist</h3>
+              <button type="button" id="ex-add" class="icon-btn" aria-label="Add a picture task"><i data-lucide="plus" class="h-5 w-5"></i></button>
+            </div>
+            <p class="text-sm text-stone-500">Tap a picture when it is done. Stars go in the jar.</p>
+            <div id="pic-list" class="mt-4 grid grid-cols-2 gap-3"></div>
+          </div>
+          <div class="rounded-[32px] bg-amber-50 p-5 ring-1 ring-amber-200">
+            <h3 class="text-2xl font-bold">Reward jar</h3>
+            <p class="text-sm text-stone-600" id="jar-label">0 stars</p>
+            <div class="reward-jar mt-2">
+              <svg viewBox="0 0 120 150" aria-hidden="true">
+                <path d="M38 18h44v10c0 6-4 10-10 10H48c-6 0-10-4-10-10V18z" fill="#fdba74" />
+                <path d="M28 38h64l8 92c1 10-7 18-17 18H37c-10 0-18-8-17-18l8-92z" fill="#fff7ed" stroke="#fb923c" stroke-width="4" />
+                <path d="M34 18h52c3 0 6 2 6 6v2H28v-2c0-4 3-6 6-6z" fill="#f97316" />
+              </svg>
+              <div class="jar-stars" id="jar-stars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-squad" class="squad-shell hidden px-4 py-6">
+      <div class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[1.2fr_.8fr]">
+        <div class="comic-panel p-6">
+          <p class="text-lime-300 text-sm font-bold tracking-widest">MISSION CLOCK</p>
+          <div class="neon-clock mt-2 tabular-nums" id="squad-clock">00:00:00</div>
+          <p class="mt-1 text-sm text-fuchsia-200" id="squad-clock-label">Local time · neon skin</p>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <span class="text-xs font-bold uppercase tracking-wider text-fuchsia-300">Color skins</span>
+            <button type="button" class="skin-dot" data-skin="#f0abfc" style="background:#f0abfc" aria-label="Pink neon"></button>
+            <button type="button" class="skin-dot" data-skin="#a3e635" style="background:#a3e635" aria-label="Lime neon"></button>
+            <button type="button" class="skin-dot" data-skin="#22d3ee" style="background:#22d3ee" aria-label="Cyan neon"></button>
+            <button type="button" class="skin-dot" data-skin="#facc15" style="background:#facc15" aria-label="Yellow neon"></button>
+            <button type="button" class="skin-dot" data-skin="#fb7185" style="background:#fb7185" aria-label="Rose neon"></button>
+          </div>
+          <div class="mt-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p class="text-xs font-bold tracking-widest text-lime-300">QUEST TIMER</p>
+              <div class="text-5xl font-bold tabular-nums" id="sq-readout">15:00</div>
+              <p class="text-sm text-fuchsia-200" id="sq-state">Ready to charge</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" class="primary-btn" id="sq-start">Start</button>
+              <button type="button" class="soft-btn" id="sq-pause">Pause</button>
+              <button type="button" class="ghost-btn" id="sq-reset">Reset</button>
+            </div>
+          </div>
+          <div class="mt-3 flex gap-2">
+            <button type="button" class="ghost-btn" data-sq-min="10">10</button>
+            <button type="button" class="ghost-btn" data-sq-min="15">15</button>
+            <button type="button" class="ghost-btn" data-sq-min="25">25</button>
+          </div>
+        </div>
+
+        <div class="comic-panel p-6">
+          <div class="flex items-center gap-4">
+            <div class="avatar-hero" id="squad-avatar">🦊</div>
+            <div class="flex-1">
+              <p class="text-lime-300 text-xs font-bold tracking-widest">HERO LEVEL</p>
+              <h3 class="text-2xl" style="font-family:Bangers,cursive" id="squad-level">Level 1</h3>
+              <div class="xp-bar mt-2"><span id="xp-fill"></span></div>
+              <p class="mt-1 text-xs text-fuchsia-200" id="xp-label">0 / 100 XP</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="comic-panel p-6 lg:col-span-1">
+          <div class="flex items-center justify-between">
+            <h3 class="text-2xl" style="font-family:Bangers,cursive">Daily Quests</h3>
+            <button type="button" id="sq-add" class="primary-btn py-2">+ Quest</button>
+          </div>
+          <div id="quest-list" class="mt-4 grid gap-2"></div>
+        </div>
+
+        <div class="comic-panel p-6">
+          <p class="text-lime-300 text-xs font-bold tracking-widest">HIGH-ENERGY PLAYLIST</p>
+          <h3 class="text-2xl" style="font-family:Bangers,cursive" id="track-name">Sunny Sprint</h3>
+          <p class="text-sm text-fuchsia-200">On-device synth beats. No account, no stream.</p>
+          <div class="player mt-4">
+            <button type="button" class="primary-btn" id="music-play" aria-label="Play or pause"><i data-lucide="play" class="h-5 w-5"></i></button>
+            <div>
+              <div class="eq off" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+              <p class="mt-1 text-xs text-fuchsia-300" id="track-meta">Track 1 of 3</p>
+            </div>
+            <button type="button" class="ghost-btn" id="music-skip">Skip</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-focus" class="focus-shell hidden px-4 py-6">
+      <div class="mx-auto max-w-6xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <p id="focus-kicker" class="text-xs font-bold tracking-[0.18em] text-[var(--color-muted)]">FOCUS HUB</p>
+            <h2 class="text-3xl font-bold" id="focus-hello">Your desk</h2>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" id="toggle-theme" class="ghost-btn text-sm"><i data-lucide="sun-moon" class="h-4 w-4"></i> Theme</button>
+            <button type="button" id="add-reminder" class="primary-btn py-2 text-sm"><i data-lucide="bell" class="h-4 w-4"></i> Reminder</button>
+          </div>
+        </div>
+
+        <p class="rounded-xl border border-[var(--color-line)] bg-[var(--color-accent)] px-4 py-3 text-sm text-[var(--color-muted)]">Reminder limitation: alerts can appear only while Cadence is open and active in this browser. They won’t be delivered if the page is closed or your browser or phone is off; background push notifications aren’t supported.</p>
+        <div id="alert-list" class="grid gap-2"></div>
+
+        <div class="grid gap-5 lg:grid-cols-[1.4fr_.8fr]">
+          <div>
+            <div class="mb-3 flex items-center justify-between">
+              <h3 class="text-xl font-bold">Boards</h3>
+              <button type="button" id="add-card" class="ghost-btn text-sm">Add card</button>
+            </div>
+            <div class="kanban">
+              <div class="kanban-col" data-col="homework">
+                <p class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Homework</p>
+                <div class="col-cards" id="col-homework"></div>
+              </div>
+              <div class="kanban-col" data-col="chores">
+                <p class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Chores</p>
+                <div class="col-cards" id="col-chores"></div>
+              </div>
+              <div class="kanban-col" data-col="activities">
+                <p class="mb-3 text-xs font-bold uppercase tracking-wider text-[var(--color-muted)]">Activities</p>
+                <div class="col-cards" id="col-activities"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <p class="text-xs font-bold tracking-widest text-[var(--color-muted)]">FOCUS TIMER</p>
+            <div class="pomodoro-ring mt-4">
+              <svg viewBox="0 0 120 120" class="h-full w-full">
+                <circle cx="60" cy="60" r="52" fill="none" stroke="var(--color-line)" stroke-width="10"></circle>
+                <circle id="pomo-ring" cx="60" cy="60" r="52" fill="none" stroke="var(--color-primary)" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+              </svg>
+              <div class="absolute inset-0 grid place-items-center">
+                <div class="text-center">
+                  <div class="text-4xl font-bold tabular-nums" id="pomo-readout">25:00</div>
+                  <div class="text-xs text-[var(--color-muted)]" id="pomo-state">Focus block</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4 flex justify-center gap-2">
+              <button type="button" class="primary-btn" id="pomo-start">Start</button>
+              <button type="button" class="soft-btn" id="pomo-pause">Pause</button>
+              <button type="button" class="ghost-btn" id="pomo-reset">Reset</button>
+            </div>
+            <div class="mt-3 flex justify-center gap-2">
+              <button type="button" class="ghost-btn text-sm" data-pomo-min="15">15</button>
+              <button type="button" class="ghost-btn text-sm" data-pomo-min="25">25</button>
+              <button type="button" class="ghost-btn text-sm" data-pomo-min="45">45</button>
+            </div>
+          </div>
+        </div>
+
+        <section id="older-tools" class="hidden grid gap-5 lg:grid-cols-2" aria-label="Teen and campus tools">
+          <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><p class="text-xs font-bold tracking-widest text-[var(--color-muted)]">PERSONAL PLANNER</p><h3 class="mt-1 text-xl font-bold">My tasks</h3></div>
+              <button type="button" id="life-add-task" class="primary-btn py-2 text-sm"><i data-lucide="plus" class="h-4 w-4"></i> Add task</button>
+            </div>
+            <div id="life-task-list" class="mt-4 grid gap-2"></div>
+          </div>
+          <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div><p class="text-xs font-bold tracking-widest text-[var(--color-muted)]">YOUR LIBRARY</p><h3 class="mt-1 text-xl font-bold">Music & media</h3></div>
+              <div class="flex gap-2">
+                <button type="button" id="life-add-music" class="soft-btn py-2 text-sm"><i data-lucide="music-2" class="h-4 w-4"></i> Add music</button>
+                <button type="button" id="life-add-media" class="ghost-btn py-2 text-sm"><i data-lucide="link" class="h-4 w-4"></i> Add media</button>
+              </div>
+            </div>
+            <p class="mt-2 text-xs text-[var(--color-muted)]">Save links to tracks, videos, articles, or other resources. Links open the original site.</p>
+            <div id="life-media-list" class="mt-4 grid gap-2"></div>
+          </div>
+        </section>
+
+        <div class="grid gap-5 lg:grid-cols-2">
+          <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <h3 class="text-xl font-bold">Family chat</h3>
+            <p class="text-xs text-[var(--color-muted)]">Messages stay on this device. This is not a private or moderated network.</p>
+            <div id="chat-feed" class="chat-feed mt-3"></div>
+            <form id="chat-form" class="mt-3 flex gap-2">
+              <input id="chat-input" class="field" maxlength="240" placeholder="Status or a note for the family…" autocomplete="off">
+              <button class="primary-btn" type="submit" aria-label="Send"><i data-lucide="send" class="h-4 w-4"></i></button>
+            </form>
+          </div>
+
+          <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5">
+            <h3 class="text-xl font-bold">Study buddy</h3>
+            <p class="text-xs text-[var(--color-muted)]">A co-working timer and on-device flashcards — not a live AI model.</p>
+            <div class="mt-3 flex flex-wrap gap-2">
+              <button type="button" class="status-pill" data-status="focusing">Focusing</button>
+              <button type="button" class="status-pill" data-status="help">Need help</button>
+              <button type="button" class="status-pill" data-status="break">On break</button>
+            </div>
+            <div class="mt-4 flex items-center justify-between rounded-xl bg-[var(--color-accent)] p-3">
+              <div>
+                <p class="text-xs text-[var(--color-muted)]">Buddy session</p>
+                <p class="text-2xl font-bold tabular-nums" id="buddy-readout">20:00</p>
+              </div>
+              <div class="flex gap-2">
+                <button type="button" class="primary-btn py-2" id="buddy-start">Start</button>
+                <button type="button" class="ghost-btn py-2" id="buddy-pause">Pause</button>
+                <button type="button" class="ghost-btn py-2" id="buddy-reset">Reset</button>
+              </div>
+            </div>
+            <div class="flash-card mt-4" id="flash-card" role="button" tabindex="0">Tap to flip</div>
+            <div class="mt-3 flex gap-2">
+              <button type="button" class="ghost-btn flex-1" id="flash-hint">Hint</button>
+              <button type="button" class="soft-btn flex-1" id="flash-next">Next card</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="family-learning" class="px-4 pb-8">
+      <div class="mx-auto max-w-6xl space-y-5">
+        <div class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 md:p-7">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div><p class="text-xs font-bold tracking-[0.18em] text-[var(--color-muted)]">ONE SHARED HOME · ALL AGES</p><h2 class="mt-1 text-2xl font-bold">Growing together, one step at a time</h2></div>
+            <p class="max-w-lg text-sm text-[var(--color-muted)]">Every guide is available to the family. The age you selected is highlighted, but nothing is locked away.</p>
+          </div>
+          <div class="mt-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            <article class="age-guide rounded-2xl border border-[var(--color-line)] bg-[var(--color-accent)] p-4" data-age-guide="explorers"><p class="text-xs font-extrabold tracking-widest text-[var(--color-primary)]">AGES 0–3</p><h3 class="mt-1 text-lg font-bold">Little beginnings</h3><ul class="mt-2 list-inside list-disc space-y-1 text-sm"><li>Talk and read together daily</li><li>Encourage safe curiosity</li><li>Build gentle, predictable routines</li></ul></article>
+            <article class="age-guide rounded-2xl border border-[var(--color-line)] bg-[var(--color-accent)] p-4" data-age-guide="explorers"><p class="text-xs font-extrabold tracking-widest text-[var(--color-primary)]">AGES 4–6</p><h3 class="mt-1 text-lg font-bold">Ready to learn</h3><ul class="mt-2 list-inside list-disc space-y-1 text-sm"><li>Create a calm homework zone</li><li>Keep learning sessions short</li><li>Read together every day</li></ul></article>
+            <article class="age-guide rounded-2xl border border-[var(--color-line)] bg-[var(--color-accent)] p-4" data-age-guide="squad"><p class="text-xs font-extrabold tracking-widest text-[var(--color-primary)]">AGES 7–9</p><h3 class="mt-1 text-lg font-bold">Build good habits</h3><ul class="mt-2 list-inside list-disc space-y-1 text-sm"><li>School shifts toward reading to learn and foundational math</li><li>Sit nearby, but let them try and make mistakes</li><li>Praise effort; practise a simple backpack checklist</li></ul></article>
+            <article class="age-guide rounded-2xl border border-[var(--color-line)] bg-[var(--color-accent)] p-4" data-age-guide="focus"><p class="text-xs font-extrabold tracking-widest text-[var(--color-primary)]">AGES 10–13</p><h3 class="mt-1 text-lg font-bold">Independence & organization</h3><ul class="mt-2 list-inside list-disc space-y-1 text-sm"><li>Break projects into planner deadlines</li><li>Ask guiding questions instead of giving answers</li><li>Protect study focus and watch for burnout</li></ul></article>
+          </div>
+          <p class="mt-3 text-xs text-[var(--color-muted)]">For preteens, validate frustration before problem-solving and coordinate phone or gaming boundaries together.</p>
+        </div>
+
+        <div class="grid gap-5 lg:grid-cols-[1.35fr_.85fr]">
+          <section class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 md:p-7">
+            <div><p class="text-xs font-bold tracking-widest text-[var(--color-muted)]">BRAIN BREAKS</p><h2 class="mt-1 text-2xl font-bold">A little play, a lot of learning</h2><p class="mt-1 text-sm text-[var(--color-muted)]">Pick a mini-challenge to try together.</p></div>
+            <div class="mt-4 grid gap-3 sm:grid-cols-2">
+              <button type="button" class="game-card" data-game="strategy"><span>♟️</span><strong>Strategy</strong><small>Plan a few moves ahead</small></button>
+              <button type="button" class="game-card" data-game="memory"><span>🧠</span><strong>Memory</strong><small>Remember a pattern</small></button>
+              <button type="button" class="game-card" data-game="language"><span>🔤</span><strong>Language</strong><small>Play with words and clues</small></button>
+              <button type="button" class="game-card" data-game="spatial"><span>🧩</span><strong>Spatial puzzles</strong><small>Rotate shapes in your mind</small></button>
+            </div>
+          </section>
+          <section id="next-chapter-card" class="rounded-[var(--radius)] border border-[var(--color-line)] bg-[var(--color-surface)] p-5 md:p-7" hidden>
+            <p id="chapter-kicker" class="text-xs font-bold tracking-widest text-[var(--color-muted)]"></p><h2 id="chapter-title" class="mt-1 text-2xl font-bold"></h2>
+            <ul id="chapter-tips" class="mt-4 space-y-3 text-sm"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <footer class="px-4 py-8 text-center text-xs text-[var(--color-muted)]">
+  
+      <p class="mt-1">Profile and age details are self-reported browser preferences, not verified age checks, legal consent, or access controls.</p>
+    </footer>
+  </div>
+
+  <aside id="ai-widget" class="ai-widget" aria-label="Cadence AI assistant">
+    <section id="ai-panel" class="ai-panel" aria-labelledby="ai-title" hidden>
+      <header class="ai-header">
+        <div class="ai-avatar" aria-hidden="true">✦</div>
+        <div class="min-w-0 flex-1">
+          <h2 id="ai-title" class="text-base font-bold">Ask Cadence</h2>
+          <p class="text-xs opacity-80">Your family organizer guide</p>
+        </div>
+        <button type="button" id="ai-close" class="ai-icon-button" aria-label="Close chat">×</button>
+      </header>
+      <p class="ai-disclosure">AI assistant · General, family-friendly help. Don’t share private details, especially children’s information.</p>
+      <div id="ai-messages" class="ai-messages" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="ai-message ai-message-bot">Hi! I can help you explore Cadence features and how they work. What would you like to know?</div>
+      </div>
+      <form id="ai-form" class="ai-form">
+        <label class="sr-only" for="ai-input">Your message</label>
+        <textarea id="ai-input" rows="1" maxlength="1200" placeholder="Ask a family-friendly question about Cadence…" required></textarea>
+        <button type="submit" id="ai-send" aria-label="Send message"><i data-lucide="arrow-up" class="h-5 w-5"></i></button>
+      </form>
+      <p id="ai-status" class="ai-status" role="status">Replies are AI-generated and may be inaccurate.</p>
+    </section>
+    <button type="button" id="ai-toggle" class="ai-toggle" aria-expanded="false" aria-controls="ai-panel">
+      <i data-lucide="message-circle" class="h-5 w-5"></i><span>Ask Cadence</span>
+    </button>
+  </aside>
+
+  <dialog id="modal" class="rounded-2xl border-0 p-0 bg-transparent max-w-md w-[min(92vw,28rem)]">
+    <form method="dialog" class="rounded-2xl bg-[var(--color-surface)] p-6 text-[var(--color-text)] shadow-2xl" id="modal-form">
+      <div id="modal-body"></div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
